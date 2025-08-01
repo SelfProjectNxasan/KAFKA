@@ -1,0 +1,27 @@
+[
+  {
+    "message": "System initialized successfully",
+    "error_severity": 1,
+    "timestamp": "2025-07-31T10:00:00Z"
+  },
+  {
+    "message": "Minor configuration warning",
+    "error_severity": 2,
+    "timestamp": "2025-07-31T10:05:00Z"
+  },
+  {
+    "message": "Failed to connect to database",
+    "error_severity": 4,
+    "timestamp": "2025-07-31T10:10:00Z"
+  },
+  {
+    "message": "Unexpected null value encountered",
+    "error_severity": 3,
+    "timestamp": "2025-07-31T10:12:00Z"
+  },
+  {
+    "message": "Critical system failure",
+    "error_severity": 5,
+    "timestamp": "2025-07-31T10:15:00Z"
+  }
+]

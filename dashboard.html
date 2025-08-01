@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <style>
+    html { transition: background-color 0.3s, color 0.3s; }
+  </style>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen flex">
+  <aside id="sidebar" class="fixed md:static top-0 left-0 h-full w-64 bg-gray-800 text-gray-100 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out z-40 flex flex-col">
+    <div class="px-6 py-4 text-xl font-semibold border-b border-gray-700 flex justify-between items-center">
+      MyDashboard
+      <button id="closeSidebar" class="md:hidden">✖️</button>
+    </div>
+    <div class="flex items-center px-6 py-4 border-b border-gray-700">
+      <div class="w-10 h-10 rounded-full bg-gray-600"></div>
+      <div class="ml-3">
+        <p class="text-sm font-medium">John Doe</p>
+        <p class="text-xs text-gray-400">Admin</p>
+      </div>
+    </div>
+    <div class="px-4 py-3">
+      <input type="text" placeholder="Search..." class="w-full px-3 py-2 rounded bg-gray-700 placeholder-gray-400 text-sm">
+    </div>
+
+    <div class="px-4 py-3">
+      <div class="bg-gray-700 rounded-lg p-3 text-xs text-gray-300 space-y-1">
+        <div class="flex justify-between">
+          <span>Active Alerts</span>
+          <span class="text-red-400 font-semibold">3</span>
+        </div>
+        <div class="flex justify-between">
+          <span>System Health</span>
+          <span class="text-green-400 font-semibold">✅ Healthy</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Last Update</span>
+          <span class="text-gray-400">2 min ago</span>
+        </div>
+      </div>
+    </div>
+    <div class="px-4 py-3">
+      <label class="block text-xs mb-1 text-gray-400">Select date</label>
+      <input type="date" class="w-full px-3 py-2 rounded bg-gray-700 text-gray-100 text-xs border border-gray-600">
+    </div>
+    <div class="px-4 py-3">
+      <button class="w-full bg-primary hover:bg-blue-600 text-white text-xs px-3 py-2 rounded">
+        📄 Export Data
+      </button>
+    </div>
+    <div class="px-4 py-3">
+      <a href="#" class="flex items-center justify-between px-3 py-2 rounded hover:bg-gray-700 text-xs">
+        Notifications
+        <span class="bg-red-500 text-white rounded-full text-[10px] px-2 py-0.5">5</span>
+      </a>
+    </div>
+    <nav class="flex-1 px-4 space-y-2">
+      <a href="#" class="block px-3 py-2 rounded hover:bg-gray-700">Dashboard</a>
+      <a href="#" class="block px-3 py-2 rounded hover:bg-gray-700">Reports</a>
+      <a href="#" class="block px-3 py-2 rounded hover:bg-gray-700">Settings</a>
+    </nav>
+    <div class="px-6 py-4 border-t border-gray-700 text-sm text-gray-400 flex justify-between items-center">
+      © 2025 author UnathiN
+      <button id="toggleDark" class="text-xs bg-gray-600 px-2 py-1 rounded">🌙</button>
+    </div>
+  </aside>
+  <div class="flex-1 flex flex-col ml-0 md:ml-64">
+
+    <header class="bg-white dark:bg-gray-800 shadow px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <button id="openSidebar" class="md:hidden">☰</button>
+        <h1 class="text-xl font-semibold">Real-Time Monitoring</h1>
+      </div>
+      <select id="timeRange" class="border border-gray-300 dark:border-gray-600 rounded px-3 py-1 bg-white dark:bg-gray-700 text-sm">
+        <option value="5min">Last 5 min</option>
+        <option value="10min">10 min</option>
+        <option value="30min">30 min</option>
+        <option value="1hour">1 hour</option>
+        <option value="2hours">2 hours</option>
+      </select>
+    </header>
+
+    <div id="spinner" class="hidden absolute inset-0 bg-black bg-opacity-30 flex justify-center items-center z-50">
+      <div class="w-16 h-16 border-4 border-blue-500 border-dashed rounded-full animate-spin"></div>
+    </div>
+    <div id="toast" class="hidden absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded shadow z-50">
+      Failed to load data!
+    </div>
+    <main class="flex-1 p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 1</h2><div id="chart1" class="h-64"></div></div>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 2</h2><div id="chart2" class="h-64"></div></div>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 3</h2><div id="chart3" class="h-64"></div></div>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 4</h2><div id="chart4" class="h-64"></div></div>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 5</h2><div id="chart5" class="h-64"></div></div>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow p-4"><h2 class="mb-2">Chart 6</h2><div id="chart6" class="h-64"></div></div>
+    </main>
+  </div>
+
+  <script>
+      const layout = { margin: { t: 20, b: 30, l: 30, r: 10 } };
+    function initCharts() {
+      Plotly.newPlot('chart1', [{ y: [10, 15, 13, 17] }], layout);
+      Plotly.newPlot('chart2', [{ y: [5, 9, 7, 8] }], layout);
+      Plotly.newPlot('chart3', [{ values: [19, 26, 55], labels: ['A', 'B', 'C'], type: 'pie' }], layout);
+      Plotly.newPlot('chart4', [{ x: [1,2,3,4], y: [2, 6, 3, 4], mode: 'lines+markers' }], layout);
+      Plotly.newPlot('chart5', [{ y: [7, 11, 8, 14] }], layout);
+      Plotly.newPlot('chart6', [{ y: [4, 5, 6, 7] }], layout);
+    }
+
+    const darkToggle = document.getElementById('toggleDark');
+    function updateIcon() {
+      darkToggle.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+    darkToggle.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateIcon();
+    });
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    updateIcon();
+
+    document.getElementById('openSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+    });
+    document.getElementById('closeSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+    });
+
+    async function loadData(range) {
+      document.getElementById('spinner').classList.remove('hidden');
+      try {
+        const res = await fetch(`/get_data?range=${range}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        Plotly.react('chart1', [{ y: data.chart1 }], layout);
+        Plotly.react('chart2', [{ y: data.chart2 }], layout);
+        Plotly.react('chart3', [{ values: data.chart3, labels: ['A', 'B', 'C'], type: 'pie' }], layout);
+        Plotly.react('chart4', [{ x: [1,2,3,4], y: data.chart4, mode: 'lines+markers' }], layout);
+        Plotly.react('chart5', [{ y: data.chart5 }], layout);
+        Plotly.react('chart6', [{ y: data.chart6 }], layout);
+      } catch (e) {
+        document.getElementById('toast').classList.remove('hidden');
+        setTimeout(() => document.getElementById('toast').classList.add('hidden'), 3000);
+      } finally {
+        document.getElementById('spinner').classList.add('hidden');
+      }
+    }
+    document.getElementById('timeRange').addEventListener('change', e => loadData(e.target.value));
+
+    initCharts();
+  </script>
+</body>
+</html>
